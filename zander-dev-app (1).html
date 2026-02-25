@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zander Dev — Delivery App</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --accent: #ff5c1a;
+    --accent2: #ffb347;
+    --text: #f0eff5;
+    --muted: #6b6b80;
+    --success: #2ecc71;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* NAV */
+  nav {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    border-bottom: 1px solid #1e1e2e;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.4rem;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--text); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    background: var(--surface);
+    padding: 6px;
+    border-radius: 12px;
+  }
+
+  .nav-tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .nav-tab.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  /* SCREENS */
+  .screens {
+    width: 100%;
+    max-width: 1200px;
+    padding: 40px;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,92,26,0.15);
+    border: 1px solid rgba(255,92,26,0.3);
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-bottom: 24px;
+    letter-spacing: 0.5px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    max-width: 500px;
+    margin: 0 auto 40px;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-primary:hover { background: #e04d10; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid #2a2a3a;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* PHONE MOCKUP */
+  .mockup-row {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+
+  .phone {
+    width: 240px;
+    background: var(--surface);
+    border-radius: 36px;
+    border: 2px solid #2a2a3a;
+    padding: 20px 16px;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  .phone-notch {
+    width: 80px;
+    height: 8px;
+    background: #2a2a3a;
+    border-radius: 4px;
+    margin: 0 auto 20px;
+  }
+
+  .phone-label {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* AUTH FORM */
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: var(--radius);
+    padding: 32px;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .auth-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .auth-card p.sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 28px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  input[type="text"], input[type="email"], input[type="password"], input[type="tel"], select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid #2a2a3a;
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus { border-color: var(--accent); }
+
+  .form-row { display: flex; gap: 12px; }
+  .form-row .form-group { flex: 1; }
+
+  .auth-btn {
+    width: 100%;
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 8px;
+    transition: background 0.2s;
+  }
+
+  .auth-btn:hover { background: #e04d10; }
+
+  .auth-switch {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .auth-switch a { color: var(--accent); cursor: pointer; text-decoration: none; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #2a2a3a;
+  }
+
+  .social-btns { display: flex; gap: 10px; }
+  .social-btn {
+    flex: 1;
+    padding: 11px;
+    border-radius: 10px;
+    border: 1px solid #2a2a3a;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: border-color 0.2s;
+  }
+  .social-btn:hover { border-color: var(--muted); }
+
+  /* HOME SCREEN */
+  .home-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+
+  .greeting { font-size: 0.9rem; color: var(--muted); }
+  .greeting strong { display: block; font-family: 'Syne', sans-serif; font-size: 1.4rem; color: var(--text); font-weight: 700; }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid #2a2a3a;
+    border-radius: 12px;
+    padding: 12px 16px;
+    gap: 10px;
+    margin-bottom: 28px;
+    cursor: text;
+  }
+
+  .search-bar span { color: var(--muted); font-size: 0.9rem; }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+  }
+
+  .categories {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 28px;
+    scrollbar-width: none;
+  }
+
+  .category {
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid #2a2a3a;
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .category.active { background: var(--accent); border-color: var(--accent); color: white; }
+  .category:hover:not(.active) { border-color: var(--muted); }
+
+  .restaurants {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .restaurant-card {
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .restaurant-card:hover { border-color: #2a2a3a; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+  .restaurant-img {
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+  }
+
+  .restaurant-info { padding: 14px; }
+  .restaurant-name { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+  .restaurant-meta { display: flex; gap: 12px; font-size: 0.8rem; color: var(--muted); }
+  .tag { background: rgba(255,92,26,0.1); color: var(--accent); padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; }
+
+  /* CART */
+  .cart-section { max-width: 600px; margin: 0 auto; }
+  .cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+
+  .cart-item-left { display: flex; gap: 12px; align-items: center; }
+  .item-emoji { font-size: 2rem; }
+  .item-name { font-weight: 500; font-size: 0.95rem; }
+  .item-price { color: var(--muted); font-size: 0.85rem; }
+
+  .qty-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+
+  .qty-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: none;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cart-summary {
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 20px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .summary-row.total { color: var(--text); font-weight: 600; font-size: 1rem; border-top: 1px solid #2a2a3a; padding-top: 10px; margin-top: 6px; }
+
+  /* TRACKING */
+  .tracking-section { max-width: 600px; margin: 0 auto; }
+  .map-placeholder {
+    height: 220px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid #1e1e2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .map-grid {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(#1e1e2e 1px, transparent 1px), linear-gradient(90deg, #1e1e2e 1px, transparent 1px);
+    background-size: 30px 30px;
+  }
+
+  .map-dot {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid white;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,92,26,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(255,92,26,0); }
+  }
+
+  .progress-steps {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    padding: 0 10px;
+    margin-bottom: 24px;
+  }
+
+  .progress-steps::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 10%;
+    right: 10%;
+    height: 2px;
+    background: #2a2a3a;
+  }
+
+  .progress-fill {
+    position: absolute;
+    top: 16px;
+    left: 10%;
+    width: 60%;
+    height: 2px;
+    background: var(--accent);
+    transition: width 0.5s;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 1;
+  }
+
+  .step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid #2a2a3a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+
+  .step-dot.done { background: var(--accent); border-color: var(--accent); }
+  .step-dot.active { border-color: var(--accent); color: var(--accent); }
+  .step span { font-size: 0.72rem; color: var(--muted); text-align: center; max-width: 60px; }
+
+  .driver-card {
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .driver-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2ecc71, #1abc9c);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+
+  .driver-info { flex: 1; }
+  .driver-name { font-weight: 600; font-size: 0.95rem; }
+  .driver-sub { color: var(--muted); font-size: 0.8rem; }
+  .driver-rating { color: var(--accent2); font-size: 0.85rem; }
+
+  .call-btn {
+    background: var(--success);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.1rem;
+  }
+
+  /* DRIVER SCREEN */
+  .driver-screen { max-width: 600px; margin: 0 auto; }
+
+  .order-request {
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .order-request::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .order-header { display: flex; justify-content: space-between; margin-bottom: 14px; }
+  .order-id { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+  .order-earn { color: var(--success); font-weight: 700; font-size: 1.1rem; }
+
+  .route-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: var(--bg);
+    border-radius: 10px;
+  }
+
+  .route-point { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+  .route-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .pickup-dot { background: var(--accent2); }
+  .dropoff-dot { background: var(--accent); }
+
+  .accept-btns { display: flex; gap: 10px; }
+  .decline-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #2a2a3a;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+  }
+
+  .accept-btn {
+    flex: 2;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-value { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  /* ADMIN */
+  .admin-layout { display: grid; grid-template-columns: 200px 1fr; gap: 24px; }
+
+  .admin-sidebar {
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: var(--radius);
+    padding: 16px;
+    height: fit-content;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .sidebar-item.active { background: rgba(255,92,26,0.12); color: var(--accent); }
+  .sidebar-item:hover:not(.active) { background: var(--surface2); color: var(--text); }
+
+  .admin-content {}
+
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .admin-stat {
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .admin-stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .admin-stat-value { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 700; }
+  .admin-stat-change { font-size: 0.78rem; margin-top: 6px; }
+  .up { color: var(--success); }
+  .down { color: #e74c3c; }
+
+  .admin-table {
+    background: var(--surface);
+    border: 1px solid #1e1e2e;
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #1e1e2e;
+  }
+
+  .table-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 12px 20px; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #1e1e2e; font-weight: 500; }
+  td { padding: 12px 20px; font-size: 0.88rem; border-bottom: 1px solid #13131a; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .status-delivered { background: rgba(46,204,113,0.12); color: var(--success); }
+  .status-pending { background: rgba(255,179,71,0.12); color: var(--accent2); }
+  .status-active { background: rgba(255,92,26,0.12); color: var(--accent); }
+  .status-cancelled { background: rgba(231,76,60,0.12); color: #e74c3c; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .screens { padding: 20px; }
+    .admin-layout { grid-template-columns: 1fr; }
+    .admin-stats { grid-template-columns: repeat(2, 1fr); }
+    .nav-tabs { overflow-x: auto; }
+    .nav-tab { font-size: 0.78rem; padding: 7px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">zander<span>dev</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showScreen('landing')">🏠 Home</button>
+    <button class="nav-tab" onclick="showScreen('auth')">👤 Customer</button>
+    <button class="nav-tab" onclick="showScreen('browse')">🍔 Browse</button>
+    <button class="nav-tab" onclick="showScreen('cart')">🛒 Cart</button>
+    <button class="nav-tab" onclick="showScreen('track')">📍 Track</button>
+    <button class="nav-tab" onclick="showScreen('driver')">🚗 Driver</button>
+    <button class="nav-tab" onclick="showScreen('admin')">⚙️ Admin</button>
+  </div>
+</nav>
+
+<div class="screens">
+
+  <!-- LANDING -->
+  <div class="screen active" id="screen-landing">
+    <div class="hero">
+      <div class="hero-badge">🚀 Delivery App MVP</div>
+      <h1>Deliver anything,<br><em>anywhere fast.</em></h1>
+      <p>Zander Dev connects customers, drivers and merchants in one powerful platform.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showScreen('auth')">Get Started →</button>
+        <button class="btn-secondary" onclick="showScreen('admin')">View Dashboard</button>
+      </div>
+    </div>
+
+    <div class="mockup-row">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-label">Customer App</div>
+        <div style="background:#13131a;border-radius:12px;padding:10px;font-size:0.75rem;">
+          <div style="color:#6b6b80;margin-bottom:8px;">Good morning 👋</div>
+          <div style="font-weight:700;font-size:1rem;margin-bottom:10px;">What are you craving?</div>
+          <div style="background:#0a0a0f;border-radius:8px;padding:8px;color:#6b6b80;font-size:0.7rem;margin-bottom:10px;">🔍 Search restaurants...</div>
+          <div style="display:flex;gap:6px;margin-bottom:10px;">
+            <span style="background:#ff5c1a;color:white;border-radius:50px;padding:4px 10px;font-size:0.65rem;">🍔 Burgers</span>
+            <span style="background:#1c1c28;color:#6b6b80;border-radius:50px;padding:4px 10px;font-size:0.65rem;">🍕 Pizza</span>
+          </div>
+          <div style="background:#1c1c28;border-radius:10px;padding:10px;font-size:0.7rem;">
+            <div style="font-size:1.5rem;margin-bottom:4px;">🍔</div>
+            <div style="font-weight:600;">Burger Palace</div>
+            <div style="color:#6b6b80;">⭐ 4.8 · 20 min · $2.99</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-label">Driver App</div>
+        <div style="background:#13131a;border-radius:12px;padding:10px;font-size:0.75rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div>
+              <div style="color:#6b6b80;font-size:0.65rem;">Today's Earnings</div>
+              <div style="font-size:1.2rem;font-weight:700;color:#ff5c1a;">KSH 2,340</div>
+            </div>
+            <div style="background:#2ecc71;border-radius:50px;padding:4px 10px;font-size:0.65rem;color:white;">● Online</div>
+          </div>
+          <div style="background:#1c1c28;border-radius:10px;padding:10px;border-left:3px solid #ff5c1a;margin-bottom:8px;">
+            <div style="font-weight:600;font-size:0.75rem;margin-bottom:4px;">New Order Request!</div>
+            <div style="color:#6b6b80;font-size:0.65rem;">Burger Palace → Westlands</div>
+            <div style="color:#2ecc71;font-weight:600;font-size:0.75rem;margin-top:4px;">+KSH 180</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <div style="flex:1;background:#ff5c1a;color:white;border-radius:8px;padding:6px;text-align:center;font-size:0.65rem;font-weight:600;">Accept</div>
+            <div style="flex:1;background:#0a0a0f;color:#6b6b80;border-radius:8px;padding:6px;text-align:center;font-size:0.65rem;">Decline</div>
+          </div>
+        </div>
+      </div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-label">Admin Panel</div>
+        <div style="background:#13131a;border-radius:12px;padding:10px;font-size:0.75rem;">
+          <div style="font-weight:700;margin-bottom:10px;font-size:0.8rem;">Dashboard</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+            <div style="background:#1c1c28;border-radius:8px;padding:8px;">
+              <div style="color:#6b6b80;font-size:0.6rem;">Orders</div>
+              <div style="font-weight:700;color:#ff5c1a;">1,248</div>
+            </div>
+            <div style="background:#1c1c28;border-radius:8px;padding:8px;">
+              <div style="color:#6b6b80;font-size:0.6rem;">Revenue</div>
+              <div style="font-weight:700;color:#2ecc71;">KSH 84K</div>
+            </div>
+          </div>
+          <div style="background:#1c1c28;border-radius:8px;padding:8px;font-size:0.65rem;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span>#ORD-001</span><span style="color:#2ecc71;">Delivered</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span>#ORD-002</span><span style="color:#ffb347;">Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH -->
+  <div class="screen" id="screen-auth">
+    <div style="text-align:center;margin-bottom:32px;">
+      <h2 style="font-family:Syne,sans-serif;font-size:1.8rem;font-weight:800;">Customer Login</h2>
+      <p style="color:var(--muted);">Sign in to order from your favorite places</p>
+    </div>
+    <div class="auth-card">
+      <h2>Welcome back 👋</h2>
+      <p class="sub">Enter your details to continue</p>
+
+      <div class="social-btns">
+        <button class="social-btn">🌐 Google</button>
+        <button class="social-btn">📱 Facebook</button>
+      </div>
+
+      <div class="divider">or continue with email</div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="••••••••">
+      </div>
+
+      <button class="auth-btn" onclick="showScreen('browse')">Sign In →</button>
+
+      <div class="auth-switch">
+        Don't have an account? <a onclick="showRegister()">Create one</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BROWSE -->
+  <div class="screen" id="screen-browse">
+    <div class="home-header">
+      <div>
+        <span class="greeting">Good afternoon 🌤️</span>
+        <strong>Alex K.</strong>
+      </div>
+      <div class="avatar">AK</div>
+    </div>
+
+    <div class="search-bar">
+      <span>🔍</span>
+      <span>Search restaurants, food, groceries...</span>
+    </div>
+
+    <div class="section-title">Categories</div>
+    <div class="categories">
+      <div class="category active">🍔 Burgers</div>
+      <div class="category">🍕 Pizza</div>
+      <div class="category">🍣 Sushi</div>
+      <div class="category">🥗 Healthy</div>
+      <div class="category">🍜 Asian</div>
+      <div class="category">🛒 Groceries</div>
+      <div class="category">💊 Pharmacy</div>
+    </div>
+
+    <div class="section-title">Popular Near You 📍</div>
+    <div class="restaurants">
+      <div class="restaurant-card" onclick="showScreen('cart')">
+        <div class="restaurant-img" style="background:linear-gradient(135deg,#2a1a0a,#3d2510);">🍔</div>
+        <div class="restaurant-info">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
+            <div class="restaurant-name">Burger Palace</div>
+            <div class="tag">Popular</div>
+          </div>
+          <div class="restaurant-meta">
+            <span>⭐ 4.8</span>
+            <span>⏱ 20 min</span>
+            <span>🛵 KSH 50</span>
+          </div>
+        </div>
+      </div>
+      <div class="restaurant-card" onclick="showScreen('cart')">
+        <div class="restaurant-img" style="background:linear-gradient(135deg,#1a0a2a,#35104d);">🍕</div>
+        <div class="restaurant-info">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
+            <div class="restaurant-name">Pizza Factory</div>
+            <div class="tag">Fast</div>
+          </div>
+          <div class="restaurant-meta">
+            <span>⭐ 4.6</span>
+            <span>⏱ 30 min</span>
+            <span>🛵 Free</span>
+          </div>
+        </div>
+      </div>
+      <div class="restaurant-card" onclick="showScreen('cart')">
+        <div class="restaurant-img" style="background:linear-gradient(135deg,#0a1a2a,#103550);">🍣</div>
+        <div class="restaurant-info">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
+            <div class="restaurant-name">Tokyo Sushi Bar</div>
+            <div class="tag">New</div>
+          </div>
+          <div class="restaurant-meta">
+            <span>⭐ 4.9</span>
+            <span>⏱ 40 min</span>
+            <span>🛵 KSH 80</span>
+          </div>
+        </div>
+      </div>
+      <div class="restaurant-card" onclick="showScreen('cart')">
+        <div class="restaurant-img" style="background:linear-gradient(135deg,#0a1a0a,#103510);">🥗</div>
+        <div class="restaurant-info">
+          <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
+            <div class="restaurant-name">Green Bowl</div>
+            <div class="tag">Healthy</div>
+          </div>
+          <div class="restaurant-meta">
+            <span>⭐ 4.7</span>
+            <span>⏱ 25 min</span>
+            <span>🛵 KSH 40</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART -->
+  <div class="screen" id="screen-cart">
+    <div style="margin-bottom:24px;">
+      <h2 style="font-family:Syne,sans-serif;font-weight:700;font-size:1.5rem;">Your Cart 🛒</h2>
+      <p style="color:var(--muted);">Burger Palace · 3 items</p>
+    </div>
+    <div class="cart-section">
+      <div class="cart-item">
+        <div class="cart-item-left">
+          <div class="item-emoji">🍔</div>
+          <div>
+            <div class="item-name">Classic Cheeseburger</div>
+            <div class="item-price">KSH 450</div>
+          </div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn">−</button>
+          <span>2</span>
+          <button class="qty-btn">+</button>
+        </div>
+      </div>
+      <div class="cart-item">
+        <div class="cart-item-left">
+          <div class="item-emoji">🍟</div>
+          <div>
+            <div class="item-name">Large Fries</div>
+            <div class="item-price">KSH 220</div>
+          </div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn">−</button>
+          <span>1</span>
+          <button class="qty-btn">+</button>
+        </div>
+      </div>
+      <div class="cart-item">
+        <div class="cart-item-left">
+          <div class="item-emoji">🥤</div>
+          <div>
+            <div class="item-name">Milkshake</div>
+            <div class="item-price">KSH 300</div>
+          </div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn">−</button>
+          <span>1</span>
+          <button class="qty-btn">+</button>
+        </div>
+      </div>
+
+      <div class="cart-summary">
+        <div class="summary-row"><span>Subtotal</span><span>KSH 1,420</span></div>
+        <div class="summary-row"><span>Delivery fee</span><span>KSH 50</span></div>
+        <div class="summary-row"><span>Service fee</span><span>KSH 30</span></div>
+        <div class="summary-row total"><span>Total</span><span>KSH 1,500</span></div>
+      </div>
+
+      <button class="auth-btn" style="margin-top:16px;" onclick="showScreen('track')">Place Order · KSH 1,500</button>
+    </div>
+  </div>
+
+  <!-- TRACK -->
+  <div class="screen" id="screen-track">
+    <div style="margin-bottom:24px;">
+      <h2 style="font-family:Syne,sans-serif;font-weight:700;font-size:1.5rem;">Live Tracking 📍</h2>
+      <p style="color:var(--muted);">Order #ZD-00847 · Estimated 18 min</p>
+    </div>
+    <div class="tracking-section">
+      <div class="map-placeholder">
+        <div class="map-grid"></div>
+        <div class="map-dot" style="top:50%;left:40%;transform:translate(-50%,-50%)"></div>
+        <div style="position:absolute;top:50%;left:40%;transform:translate(20px, -40px);background:var(--accent);color:white;font-size:0.7rem;padding:4px 8px;border-radius:6px;">Driver</div>
+        <div style="position:absolute;top:60%;left:65%;font-size:1.5rem;">🏠</div>
+        <div style="position:absolute;top:30%;left:25%;font-size:1.5rem;">🍔</div>
+      </div>
+
+      <div class="progress-steps">
+        <div class="progress-fill"></div>
+        <div class="step">
+          <div class="step-dot done">✓</div>
+          <span>Order Placed</span>
+        </div>
+        <div class="step">
+          <div class="step-dot done">✓</div>
+          <span>Preparing</span>
+        </div>
+        <div class="step">
+          <div class="step-dot active">🛵</div>
+          <span>On the way</span>
+        </div>
+        <div class="step">
+          <div class="step-dot">🏠</div>
+          <span>Delivered</span>
+        </div>
+      </div>
+
+      <div class="driver-card">
+        <div class="driver-avatar">MK</div>
+        <div class="driver-info">
+          <div class="driver-name">Martin K.</div>
+          <div class="driver-sub">Toyota Vitz · KBX 234A</div>
+          <div class="driver-rating">⭐ 4.9 · 1,234 deliveries</div>
+        </div>
+        <button class="call-btn">📞</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DRIVER -->
+  <div class="screen" id="screen-driver">
+    <div style="margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <h2 style="font-family:Syne,sans-serif;font-weight:700;font-size:1.5rem;">Driver App 🚗</h2>
+        <p style="color:var(--muted);">Welcome back, James</p>
+      </div>
+      <div style="background:rgba(46,204,113,0.12);color:var(--success);padding:8px 16px;border-radius:50px;font-size:0.85rem;font-weight:600;">● Online</div>
+    </div>
+    <div class="driver-screen">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value">KSH 2,340</div>
+          <div class="stat-label">Today's Earnings</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">12</div>
+          <div class="stat-label">Deliveries</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">4.9⭐</div>
+          <div class="stat-label">Rating</div>
+        </div>
+      </div>
+
+      <div class="section-title">Incoming Orders</div>
+
+      <div class="order-request">
+        <div class="order-header">
+          <div class="order-id">#ZD-00849</div>
+          <div class="order-earn">+KSH 220</div>
+        </div>
+        <div class="route-info">
+          <div class="route-point">
+            <div class="route-dot pickup-dot"></div>
+            <span><strong>Pickup:</strong> Burger Palace, Westlands</span>
+          </div>
+          <div class="route-point">
+            <div class="route-dot dropoff-dot"></div>
+            <span><strong>Dropoff:</strong> Garden Estate, Thika Rd</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;font-size:0.82rem;color:var(--muted);margin-bottom:14px;">
+          <span>📏 4.2 km</span>
+          <span>⏱ Est. 18 min</span>
+          <span>💳 KSH 1,500 order</span>
+        </div>
+        <div class="accept-btns">
+          <button class="decline-btn">Decline</button>
+          <button class="accept-btn" onclick="showScreen('track')">Accept Order ✓</button>
+        </div>
+      </div>
+
+      <div class="order-request">
+        <div class="order-header">
+          <div class="order-id">#ZD-00850</div>
+          <div class="order-earn">+KSH 180</div>
+        </div>
+        <div class="route-info">
+          <div class="route-point">
+            <div class="route-dot pickup-dot"></div>
+            <span><strong>Pickup:</strong> Pizza Factory, CBD</span>
+          </div>
+          <div class="route-point">
+            <div class="route-dot dropoff-dot"></div>
+            <span><strong>Dropoff:</strong> Kilimani, Ngong Rd</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;font-size:0.82rem;color:var(--muted);margin-bottom:14px;">
+          <span>📏 3.1 km</span>
+          <span>⏱ Est. 14 min</span>
+          <span>💳 KSH 980 order</span>
+        </div>
+        <div class="accept-btns">
+          <button class="decline-btn">Decline</button>
+          <button class="accept-btn">Accept Order ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="screen" id="screen-admin">
+    <div style="margin-bottom:24px;">
+      <h2 style="font-family:Syne,sans-serif;font-weight:700;font-size:1.5rem;">Admin Dashboard ⚙️</h2>
+      <p style="color:var(--muted);">Zander Dev — Operations Overview</p>
+    </div>
+    <div class="admin-layout">
+      <div class="admin-sidebar">
+        <div class="sidebar-item active">📊 Overview</div>
+        <div class="sidebar-item">📦 Orders</div>
+        <div class="sidebar-item">👥 Customers</div>
+        <div class="sidebar-item">🚗 Drivers</div>
+        <div class="sidebar-item">🏪 Merchants</div>
+        <div class="sidebar-item">💰 Payouts</div>
+        <div class="sidebar-item">📢 Promotions</div>
+        <div class="sidebar-item">⚙️ Settings</div>
+      </div>
+      <div class="admin-content">
+        <div class="admin-stats">
+          <div class="admin-stat">
+            <div class="admin-stat-label">Total Orders</div>
+            <div class="admin-stat-value">1,248</div>
+            <div class="admin-stat-change up">↑ 12% this week</div>
+          </div>
+          <div class="admin-stat">
+            <div class="admin-stat-label">Revenue</div>
+            <div class="admin-stat-value" style="color:var(--success);">KSH 84K</div>
+            <div class="admin-stat-change up">↑ 8% this week</div>
+          </div>
+          <div class="admin-stat">
+            <div class="admin-stat-label">Active Drivers</div>
+            <div class="admin-stat-value" style="color:var(--accent2);">34</div>
+            <div class="admin-stat-change down">↓ 2 offline</div>
+          </div>
+          <div class="admin-stat">
+            <div class="admin-stat-label">Avg Rating</div>
+            <div class="admin-stat-value">4.8 ⭐</div>
+            <div class="admin-stat-change up">↑ 0.1 vs last month</div>
+          </div>
+        </div>
+
+        <div class="admin-table">
+          <div class="table-header">
+            <div class="table-title">Recent Orders</div>
+            <button class="btn-secondary" style="font-size:0.8rem;padding:8px 14px;">View All</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Merchant</th>
+                <th>Driver</th>
+                <th>Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>#ZD-00847</td>
+                <td>Alex K.</td>
+                <td>Burger Palace</td>
+                <td>Martin K.</td>
+                <td>KSH 1,500</td>
+                <td><span class="status-badge status-active">En Route</span></td>
+              </tr>
+              <tr>
+                <td>#ZD-00846</td>
+                <td>Sarah M.</td>
+                <td>Pizza Factory</td>
+                <td>James O.</td>
+                <td>KSH 980</td>
+                <td><span class="status-badge status-delivered">Delivered</span></td>
+              </tr>
+              <tr>
+                <td>#ZD-00845</td>
+                <td>Peter N.</td>
+                <td>Tokyo Sushi</td>
+                <td>Grace W.</td>
+                <td>KSH 2,200</td>
+                <td><span class="status-badge status-delivered">Delivered</span></td>
+              </tr>
+              <tr>
+                <td>#ZD-00844</td>
+                <td>Linda A.</td>
+                <td>Green Bowl</td>
+                <td>—</td>
+                <td>KSH 750</td>
+                <td><span class="status-badge status-pending">Pending</span></td>
+              </tr>
+              <tr>
+                <td>#ZD-00843</td>
+                <td>John D.</td>
+                <td>Burger Palace</td>
+                <td>Brian T.</td>
+                <td>KSH 1,100</td>
+                <td><span class="status-badge status-cancelled">Cancelled</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function showScreen(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('screen-' + name).classList.add('active');
+    const tabs = ['landing','auth','browse','cart','track','driver','admin'];
+    const idx = tabs.indexOf(name);
+    document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function showRegister() {
+    const card = document.querySelector('.auth-card');
+    card.innerHTML = `
+      <h2>Create Account 🎉</h2>
+      <p class="sub">Join Zander Dev today</p>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" placeholder="Alex"></div>
+        <div class="form-group"><label>Last Name</label><input type="text" placeholder="Kamau"></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" placeholder="you@example.com"></div>
+      <div class="form-group"><label>Phone</label><input type="tel" placeholder="+254 7XX XXX XXX"></div>
+      <div class="form-group"><label>Password</label><input type="password" placeholder="Min. 8 characters"></div>
+      <button class="auth-btn" onclick="showScreen('browse')">Create Account →</button>
+      <div class="auth-switch">Already have an account? <a onclick="showScreen('auth')">Sign in</a></div>
+    `;
+  }
+
+  // Category filter
+  document.querySelectorAll('.category').forEach(cat => {
+    cat.addEventListener('click', () => {
+      document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
+      cat.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
